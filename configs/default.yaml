@@ -1,0 +1,62 @@
+# ============================================================================
+# Neural Two-Tower Product Recommendation with Contrastive Learning
+# Default Configuration
+# ============================================================================
+
+data:
+  dataset_name: "McAuley-Lab/Amazon-Reviews-2023"
+  subset: "raw_review_Electronics"
+  meta_subset: "raw_meta_Electronics"
+  cache_dir: "data/raw"
+  processed_dir: "data/processed"
+  min_interactions: 5
+  max_history_len: 50
+  train_ratio: 0.8
+  val_ratio: 0.1
+  test_ratio: 0.1
+  num_workers: 0
+
+model:
+  embedding_dim: 128
+  user_id_embed_dim: 64
+  item_id_embed_dim: 64
+  text_embed_dim: 384  # MiniLM output dimension
+  text_model_name: "sentence-transformers/all-MiniLM-L6-v2"
+  category_embed_dim: 32
+  num_hidden_layers: 2
+  hidden_dim: 256
+  dropout: 0.1
+  temperature_init: 0.07
+  learnable_temperature: true
+
+training:
+  batch_size: 1024
+  learning_rate: 1.0e-3
+  weight_decay: 1.0e-5
+  epochs: 30
+  warmup_steps: 500
+  lr_scheduler: "cosine"
+  gradient_clip_norm: 1.0
+  num_hard_negatives: 5
+  mixed_precision: true
+  seed: 42
+  log_interval: 100
+  checkpoint_dir: "checkpoints"
+  early_stopping_patience: 5
+
+evaluation:
+  ks: [5, 10, 20, 50, 100]
+  primary_metric: "ndcg@10"
+  batch_size: 2048
+
+faiss:
+  index_type: "IVFFlat"
+  nlist: 256
+  nprobe: 32
+  use_gpu: false
+  index_path: "artifacts/faiss_index"
+
+logging:
+  level: "INFO"
+  log_dir: "logs"
+  tensorboard: true
